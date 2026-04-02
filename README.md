@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# منصة المغني في الرياضيات
 
-## Getting Started
+نسخة MVP لمنصة تعليمية بالعربية (RTL) تحتوي على:
 
-First, run the development server:
+- صفحة رئيسية + هيدر باسم "المغني في الرياضيات"
+- السنوات الثلاث (الأولى، الثانية، الثالثة)
+- لكل سنة 4 أقسام: الدروس المكتوبة، الفيديوهات، البث المباشر، تسجيلات البث
+- تسجيل حساب / تسجيل دخول
+- بوابة رمز وصول لكل طالب مع مدة صلاحية
+- حفظ حالة الدخول بحيث لا يُطلب الرمز كل مرة
+
+## التشغيل المحلي
+
+1. انسخ ملف البيئة:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. عدل القيم في `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. شغل المشروع:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+4. افتح المتصفح على:
 
-To learn more about Next.js, take a look at the following resources:
+```text
+http://localhost:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## المصادقة
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- تسجيل الدخول عبر البريد وكلمة المرور يعمل مباشرة.
+- تسجيل الدخول عبر Google يتطلب ضبط:
+	- `GOOGLE_CLIENT_ID`
+	- `GOOGLE_CLIENT_SECRET`
 
-## Deploy on Vercel
+## ربط Cloudflare D1
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+إذا تم ضبط المتغيرات التالية سيستخدم التطبيق D1 مباشرة عبر Cloudflare API:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_D1_DATABASE_ID`
+- `CLOUDFLARE_API_TOKEN`
+
+إذا لم تُضبط هذه القيم يعمل التطبيق في وضع محلي مؤقت داخل الذاكرة.
+
+ملف مخطط الجداول موجود في:
+
+```text
+d1/schema.sql
+```
+
+## إصدار رمز لطالب (يدويًا)
+
+في هذه النسخة لا توجد لوحة الأستاذ بعد، لذلك إصدار الرمز يتم عبر API داخلي:
+
+```bash
+curl -X POST http://localhost:3000/api/internal/issue-code \
+	-H "Content-Type: application/json" \
+	-H "x-teacher-key: YOUR_TEACHER_ISSUE_KEY" \
+	-d '{"email":"student@example.com","days":30}'
+```
+
+النتيجة ترجع `code` الذي تسلمه للطالب يدويًا.
+
+## اختبار التدفق بسرعة
+
+1. الطالب ينشئ حساب.
+2. الطالب يسجل الدخول.
+3. الطالب يحاول فتح أي قسم محمي.
+4. تظهر شاشة إدخال الرمز.
+5. بعد إدخال الرمز الصحيح مرة واحدة، يدخل المحتوى مباشرة في المرات التالية.
